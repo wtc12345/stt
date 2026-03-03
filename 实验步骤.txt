@@ -1,0 +1,21 @@
+正确的数据处理流水线
+第一步：准备数据 (generate_end_data.py)
+输入: orthTooth-dataset 文件夹 (原始单牙 STL + 矩阵 TXT)
+输出: orthTooth 文件夹 (里面是成对的 _start 和 _end STL 文件)
+状态: 这是“原材料”。
+
+    数据增强 (data_enhance.py)
+    输入: orthTooth 文件夹 (读取里面的 STL)
+    操作: 它是通过 VTK 读取 3D 网格，随机旋转/平移牙齿，生成新的、假的病例 STL。
+    输出: orthTooth_enhance 文件夹 (里面是更多成对的 STL 文件，文件名通常带有 EH_ 前缀)
+    状态: 这是“变多了的原材料”。
+
+第二步：数据预处理 (data_processing.py)
+输入: orthTooth 和 orthTooth_enhance (读取这里面的 STL)
+操作: 它读取 STL，进行最远点采样 (FPS)，把 3D 模型变成固定数量的点 (512个点)，并归一化。
+输出: data_process 文件夹 (.npy 文件)
+状态: 这是“半成品”，只有这步生成的 .npy 才是神经网络真正能读懂的数据。
+
+作者的意思是“你可以先跑通 processing 试试，如果想增加数据量，再去跑 enhance”。
+data_enhance 是用来“造”数据的，data_processing 是用来“切”数据的。先造好，再切片。
+
